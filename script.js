@@ -11,13 +11,8 @@ const ids = [
   "maxMiles",
   "planCut",
   "rentalPrice",
-  "utilization"
-];
-
-const scenarioDefs = [
-  { name: "100% Miles", factor: 1, tag: "Base" },
-  { name: "50% Miles", factor: 0.5, tag: "Half Use" },
-  { name: "25% Miles", factor: 0.25, tag: "Light Use" }
+  "utilization",
+  "includedPercent"
 ];
 
 const numberFormat = new Intl.NumberFormat("en-US", {
@@ -37,6 +32,10 @@ function inputNumber(id) {
   const el = document.getElementById(id);
   const value = Number.parseFloat(el.value);
   return Number.isFinite(value) ? value : 0;
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
 }
 
 function asMoney(value) {
@@ -68,9 +67,10 @@ function calculateCore() {
   const totalPerMile = maintenancePerMile + depreciationPerMile;
 
   const maxMiles = inputNumber("maxMiles");
-  const planCut = inputNumber("planCut");
+  const planCut = clamp(inputNumber("planCut"), 60, 100) / 100;
   const rentalPrice = inputNumber("rentalPrice");
-  const utilization = inputNumber("utilization");
+  const utilization = clamp(inputNumber("utilization"), 0, 100) / 100;
+  const includedPercent = clamp(inputNumber("includedPercent"), 1, 100);
 
   return {
     maintenancePerMile,
@@ -79,7 +79,8 @@ function calculateCore() {
     maxMiles,
     planCut,
     rentalPrice,
-    utilization
+    utilization,
+    includedPercent
   };
 }
 
@@ -128,7 +129,9 @@ function setValue(id, text) {
 
 function renderCostTable(totalPerMile) {
   [50, 100, 150, 200, 250].forEach((miles) => {
-    setValue(`cost${miles}`, asMoney(miles * totalPerMile));
+    const amount = asMoney(miles * totalPerMile);
+    setValue(`cost${miles}`, amount);
+    setValue(`costRow${miles}`, amount);
   });
 }
 
@@ -137,44 +140,44 @@ function renderScenarios(core) {
   host.innerHTML = "";
 
   const template = document.getElementById("scenarioTemplate");
+  const factor = core.includedPercent / 100;
+  const values = calculateScenario(core, factor);
+  const card = template.content.firstElementChild.cloneNode(true);
 
-  scenarioDefs.forEach((def) => {
-    const values = calculateScenario(core, def.factor);
-    const card = template.content.firstElementChild.cloneNode(true);
+  card.querySelector(".miles-pill").textContent = `${core.includedPercent}% Miles`;
+  card.querySelector(".util-pill").textContent = `${Math.round(core.utilization * 100)}% Utilization`;
 
-    card.querySelector(".scenario-title").textContent = def.name;
-    card.querySelector(".pill").textContent = def.tag;
+  const map = {
+    includedMiles: asMiles(values.includedMiles),
+    dailyCost: asMoney(values.dailyCost),
+    breakevenPrice: asMoney(values.breakevenPrice),
+    hostCut: asMoney(values.hostCut),
+    dailyProfit: asMoney(values.dailyProfit),
+    margin: asPercent(values.margin),
+    monthlyEarnings: asMoney(values.monthlyEarnings),
+    monthlyProfit: asMoney(values.monthlyProfit),
+    yearlyEarnings: asMoney(values.yearlyEarnings),
+    yearlyProfit: asMoney(values.yearlyProfit),
+    overageCharge: asMoney(values.overageCharge),
+    overageProfit: asMoney(values.overageProfit)
+  };
 
-    const map = {
-      includedMiles: asMiles(values.includedMiles),
-      dailyCost: asMoney(values.dailyCost),
-      breakevenPrice: asMoney(values.breakevenPrice),
-      hostCut: asMoney(values.hostCut),
-      dailyProfit: asMoney(values.dailyProfit),
-      margin: asPercent(values.margin),
-      monthlyEarnings: asMoney(values.monthlyEarnings),
-      monthlyProfit: asMoney(values.monthlyProfit),
-      yearlyEarnings: asMoney(values.yearlyEarnings),
-      yearlyProfit: asMoney(values.yearlyProfit),
-      overageCharge: asMoney(values.overageCharge),
-      overageProfit: asMoney(values.overageProfit)
-    };
-
-    card.querySelectorAll("[data-key]").forEach((node) => {
-      const key = node.getAttribute("data-key");
-      node.textContent = map[key] || "-";
-      if (["dailyProfit", "monthlyProfit", "yearlyProfit", "overageProfit"].includes(key)) {
-        node.classList.toggle("positive", values[key] >= 0);
-        node.classList.toggle("negative", values[key] < 0);
-      }
-    });
-
-    host.appendChild(card);
+  card.querySelectorAll("[data-key]").forEach((node) => {
+    const key = node.getAttribute("data-key");
+    node.textContent = map[key] || "-";
+    if (["dailyProfit", "monthlyProfit", "yearlyProfit", "overageProfit"].includes(key)) {
+      node.classList.toggle("positive", values[key] >= 0);
+      node.classList.toggle("negative", values[key] < 0);
+    }
   });
+
+  host.appendChild(card);
 }
 
 function recalc() {
   const core = calculateCore();
+  setValue("utilizationDisplay", `${Math.round(core.utilization * 100)}%`);
+  setValue("includedPercentDisplay", `${core.includedPercent}%`);
 
   setValue("depPerMile", asMoney(core.depreciationPerMile));
   setValue("maintPerMile", asMoney(core.maintenancePerMile));
@@ -187,6 +190,42 @@ function recalc() {
 ids.forEach((id) => {
   const el = document.getElementById(id);
   el.addEventListener("input", recalc);
+  el.addEventListener("change", recalc);
 });
+
+function stepIncludedPercent(delta) {
+  const slider = document.getElementById("includedPercent");
+  const current = Number.parseInt(slider.value, 10);
+  const next = clamp((Number.isFinite(current) ? current : 100) + delta, 1, 100);
+  slider.value = String(next);
+  recalc();
+}
+
+function onIncludedPercentWheel(event) {
+  event.preventDefault();
+  const delta = event.deltaY > 0 ? -1 : 1;
+  stepIncludedPercent(delta);
+}
+
+function stepUtilization(delta) {
+  const slider = document.getElementById("utilization");
+  const current = Number.parseInt(slider.value, 10);
+  const next = clamp((Number.isFinite(current) ? current : 70) + delta, 0, 100);
+  slider.value = String(next);
+  recalc();
+}
+
+function onUtilizationWheel(event) {
+  event.preventDefault();
+  const delta = event.deltaY > 0 ? -1 : 1;
+  stepUtilization(delta);
+}
+
+document.getElementById("mileDown").addEventListener("click", () => stepIncludedPercent(-1));
+document.getElementById("mileUp").addEventListener("click", () => stepIncludedPercent(1));
+document.getElementById("includedPercent").addEventListener("wheel", onIncludedPercentWheel, { passive: false });
+document.getElementById("utilDown").addEventListener("click", () => stepUtilization(-1));
+document.getElementById("utilUp").addEventListener("click", () => stepUtilization(1));
+document.getElementById("utilization").addEventListener("wheel", onUtilizationWheel, { passive: false });
 
 recalc();

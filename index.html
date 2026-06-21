@@ -16,72 +16,116 @@
 
   <main class="dashboard">
     <header class="hero">
-      <p class="eyebrow">AutoRentalCalc</p>
-      <h1>Neon Car Rental Profit Engine</h1>
-      <p class="subtitle">Template seeded from your spreadsheet formulas with editable fields and live math.</p>
+      <h1>Auto Rental Profit Engine V 1.0</h1>
     </header>
 
-    <section class="panel">
-      <h2>Cost Inputs</h2>
-      <div class="grid two-col">
-        <div>
-          <h3>Maintenance Per Mile</h3>
-          <div class="inputs">
-            <label>Tires <input id="tires" type="number" step="0.001" value="0.03" /></label>
-            <label>Oil Changes <input id="oil" type="number" step="0.001" value="0" /></label>
-            <label>Flushes <input id="flushes" type="number" step="0.001" value="0" /></label>
-            <label>Brakes <input id="brakes" type="number" step="0.001" value="0.01" /></label>
-            <label>Suspension <input id="suspension" type="number" step="0.001" value="0.03" /></label>
-            <label>Other <input id="other" type="number" step="0.001" value="0.03" /></label>
-          </div>
-        </div>
-
-        <div>
-          <h3>Depreciation Model</h3>
-          <div class="inputs">
-            <label>Vehicle Value @ Start Miles <input id="startValue" type="number" step="100" value="25000" /></label>
-            <label>Vehicle Value @ End Miles <input id="endValue" type="number" step="100" value="8000" /></label>
-            <label>Miles Across Depreciation <input id="depreciationMiles" type="number" step="1000" value="150000" /></label>
-          </div>
-          <div class="kpi-strip">
-            <div class="kpi">
-              <span>Depreciation / Mile</span>
-              <strong id="depPerMile">$0.00</strong>
+    <section class="top-panels">
+      <section class="panel top-panel-left">
+        <h2>Cost Inputs</h2>
+        <div class="grid two-col">
+          <div>
+            <h3>Maintenance Per Mile</h3>
+            <div class="inputs">
+              <label>Tires <span class="money-field"><span class="currency">$</span><input id="tires" type="number" step="0.001" value="0.03" /></span></label>
+              <label>Oil Changes <span class="money-field"><span class="currency">$</span><input id="oil" type="number" step="0.001" value="0" /></span></label>
+              <label>Flushes <span class="money-field"><span class="currency">$</span><input id="flushes" type="number" step="0.001" value="0" /></span></label>
+              <label>Brakes <span class="money-field"><span class="currency">$</span><input id="brakes" type="number" step="0.001" value="0.01" /></span></label>
+              <label>Suspension <span class="money-field"><span class="currency">$</span><input id="suspension" type="number" step="0.001" value="0.03" /></span></label>
+              <label>Other <span class="money-field"><span class="currency">$</span><input id="other" type="number" step="0.001" value="0.03" /></span></label>
             </div>
             <div class="kpi">
               <span>Maintenance / Mile</span>
               <strong id="maintPerMile">$0.00</strong>
             </div>
-            <div class="kpi glow">
-              <span>Total Cost / Mile</span>
-              <strong id="totalPerMile">$0.00</strong>
+          </div>
+
+          <div>
+            <h3>Depreciation Model</h3>
+            <div class="inputs">
+              <label>Vehicle Value @ Start Miles <span class="money-field"><span class="currency">$</span><input id="startValue" type="number" step="100" value="25000" /></span></label>
+              <label>Vehicle Value @ End Miles <span class="money-field"><span class="currency">$</span><input id="endValue" type="number" step="100" value="8000" /></span></label>
+              <label>Miles Across Depreciation <input id="depreciationMiles" type="number" step="1000" value="150000" /></label>
+            </div>
+            <div class="kpi">
+              <span>Depreciation / Mile</span>
+              <strong id="depPerMile">$0.00</strong>
             </div>
           </div>
         </div>
-      </div>
+
+        <div class="kpi kpi-full-width glow">
+          <span>Total Cost / Mile</span>
+          <strong id="totalPerMile">$0.00</strong>
+        </div>
+      </section>
+
+      <section class="panel top-panel-right">
+        <h2>Cost By<br />Miles / Day</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Miles / Day</th><th>50</th><th>100</th><th>150</th><th>200</th><th>250</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Daily Cost</td><td id="cost50"></td><td id="cost100"></td><td id="cost150"></td><td id="cost200"></td><td id="cost250"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cost-column-mobile" aria-label="Cost by miles per day">
+          <div class="cost-chip"><span>50 mi</span><strong id="costRow50"></strong></div>
+          <div class="cost-chip"><span>100 mi</span><strong id="costRow100"></strong></div>
+          <div class="cost-chip"><span>150 mi</span><strong id="costRow150"></strong></div>
+          <div class="cost-chip"><span>200 mi</span><strong id="costRow200"></strong></div>
+          <div class="cost-chip"><span>250 mi</span><strong id="costRow250"></strong></div>
+        </div>
+      </section>
     </section>
 
     <section class="panel">
       <h2>Plan Inputs</h2>
       <div class="grid four-col">
-        <label>Max Miles / Day <input id="maxMiles" type="number" step="1" value="200" /></label>
-        <label>Host Plan Cut (0-1) <input id="planCut" type="number" step="0.01" value="0.9" /></label>
-        <label>Rental Price / Day <input id="rentalPrice" type="number" step="1" value="60" /></label>
-        <label>Utilization (0-1) <input id="utilization" type="number" step="0.01" value="0.7" /></label>
+        <label>Max Miles / Day
+          <select id="maxMiles">
+            <option value="100">100</option>
+            <option value="150">150</option>
+            <option value="200" selected>200</option>
+            <option value="250">250</option>
+          </select>
+        </label>
+        <label>Host Plan Cut (%)
+          <select id="planCut">
+            <option value="60">60%</option>
+            <option value="65">65%</option>
+            <option value="70">70%</option>
+            <option value="75">75%</option>
+            <option value="80">80%</option>
+            <option value="85">85%</option>
+            <option value="90" selected>90%</option>
+            <option value="95">95%</option>
+            <option value="100">100%</option>
+          </select>
+        </label>
+        <label>Rental Price / Day <span class="money-field"><span class="currency">$</span><input id="rentalPrice" type="number" step="1" value="60" /></span></label>
       </div>
     </section>
 
     <section class="panel">
-      <h2>Cost By Miles / Day</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Miles / Day</th><th>50</th><th>100</th><th>150</th><th>200</th><th>250</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Daily Cost</td><td id="cost50"></td><td id="cost100"></td><td id="cost150"></td><td id="cost200"></td><td id="cost250"></td></tr>
-          </tbody>
-        </table>
+      <h2>Mileage Scenario Control</h2>
+      <div class="utilization-control">
+        <button id="utilDown" type="button" class="mile-btn">-</button>
+        <label>Utilization Percent
+          <input id="utilization" type="range" min="0" max="100" step="1" value="70" />
+        </label>
+        <button id="utilUp" type="button" class="mile-btn">+</button>
+        <strong id="utilizationDisplay">70%</strong>
+      </div>
+      <div class="mileage-control">
+        <button id="mileDown" type="button" class="mile-btn">-</button>
+        <label>Mileage Percent
+          <input id="includedPercent" type="range" min="1" max="100" step="1" value="100" />
+        </label>
+        <button id="mileUp" type="button" class="mile-btn">+</button>
+        <strong id="includedPercentDisplay">100%</strong>
       </div>
     </section>
 
@@ -94,8 +138,8 @@
   <template id="scenarioTemplate">
     <article class="scenario-card">
       <div class="scenario-title-row">
-        <h3 class="scenario-title"></h3>
-        <span class="pill"></span>
+        <span class="pill miles-pill"></span>
+        <span class="pill util-pill"></span>
       </div>
       <div class="metric-grid">
         <div class="metric"><span>Included Miles</span><strong data-key="includedMiles"></strong></div>
