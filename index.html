@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Rental Profit Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-a"></div>
+  <div class="bg-orb bg-orb-b"></div>
+
+  <main class="dashboard">
+    <header class="hero">
+      <p class="eyebrow">AutoRentalCalc</p>
+      <h1>Neon Car Rental Profit Engine</h1>
+      <p class="subtitle">Template seeded from your spreadsheet formulas with editable fields and live math.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Cost Inputs</h2>
+      <div class="grid two-col">
+        <div>
+          <h3>Maintenance Per Mile</h3>
+          <div class="inputs">
+            <label>Tires <input id="tires" type="number" step="0.001" value="0.03" /></label>
+            <label>Oil Changes <input id="oil" type="number" step="0.001" value="0" /></label>
+            <label>Flushes <input id="flushes" type="number" step="0.001" value="0" /></label>
+            <label>Brakes <input id="brakes" type="number" step="0.001" value="0.01" /></label>
+            <label>Suspension <input id="suspension" type="number" step="0.001" value="0.03" /></label>
+            <label>Other <input id="other" type="number" step="0.001" value="0.03" /></label>
+          </div>
+        </div>
+
+        <div>
+          <h3>Depreciation Model</h3>
+          <div class="inputs">
+            <label>Vehicle Value @ Start Miles <input id="startValue" type="number" step="100" value="25000" /></label>
+            <label>Vehicle Value @ End Miles <input id="endValue" type="number" step="100" value="8000" /></label>
+            <label>Miles Across Depreciation <input id="depreciationMiles" type="number" step="1000" value="150000" /></label>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi">
+              <span>Depreciation / Mile</span>
+              <strong id="depPerMile">$0.00</strong>
+            </div>
+            <div class="kpi">
+              <span>Maintenance / Mile</span>
+              <strong id="maintPerMile">$0.00</strong>
+            </div>
+            <div class="kpi glow">
+              <span>Total Cost / Mile</span>
+              <strong id="totalPerMile">$0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Plan Inputs</h2>
+      <div class="grid four-col">
+        <label>Max Miles / Day <input id="maxMiles" type="number" step="1" value="200" /></label>
+        <label>Host Plan Cut (0-1) <input id="planCut" type="number" step="0.01" value="0.9" /></label>
+        <label>Rental Price / Day <input id="rentalPrice" type="number" step="1" value="60" /></label>
+        <label>Utilization (0-1) <input id="utilization" type="number" step="0.01" value="0.7" /></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Cost By Miles / Day</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Miles / Day</th><th>50</th><th>100</th><th>150</th><th>200</th><th>250</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Daily Cost</td><td id="cost50"></td><td id="cost100"></td><td id="cost150"></td><td id="cost200"></td><td id="cost250"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Scenario Output</h2>
+      <div class="scenario-grid" id="scenarioGrid"></div>
+    </section>
+  </main>
+
+  <template id="scenarioTemplate">
+    <article class="scenario-card">
+      <div class="scenario-title-row">
+        <h3 class="scenario-title"></h3>
+        <span class="pill"></span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><span>Included Miles</span><strong data-key="includedMiles"></strong></div>
+        <div class="metric"><span>Daily Cost</span><strong data-key="dailyCost"></strong></div>
+        <div class="metric"><span>Breakeven Price/Day</span><strong data-key="breakevenPrice"></strong></div>
+        <div class="metric"><span>Host Cut/Day</span><strong data-key="hostCut"></strong></div>
+        <div class="metric"><span>Daily Profit</span><strong data-key="dailyProfit"></strong></div>
+        <div class="metric"><span>Margin</span><strong data-key="margin"></strong></div>
+        <div class="metric"><span>Monthly Earnings</span><strong data-key="monthlyEarnings"></strong></div>
+        <div class="metric"><span>Monthly Profit</span><strong data-key="monthlyProfit"></strong></div>
+        <div class="metric"><span>Yearly Earnings</span><strong data-key="yearlyEarnings"></strong></div>
+        <div class="metric"><span>Yearly Profit</span><strong data-key="yearlyProfit"></strong></div>
+        <div class="metric"><span>Overage Charge/Mile</span><strong data-key="overageCharge"></strong></div>
+        <div class="metric"><span>Overage Profit/Mile</span><strong data-key="overageProfit"></strong></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
