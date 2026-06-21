@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Auto Rental Profit Dashboard</title>
+  <meta property="og:title" content="Auto Rental Profit Engine V 1.0" />
+  <meta property="og:description" content="Calculate rental profits with real-time scenario analysis and cost breakdown" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/jwaterway/AutoRentalCalc/main/Screenshot%202026-06-21%20120806.png" />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -105,7 +109,13 @@
             <option value="100">100%</option>
           </select>
         </label>
-        <label>Rental Price / Day <span class="money-field"><span class="currency">$</span><input id="rentalPrice" type="number" step="1" value="60" /></span></label>
+      </div>
+      <div class="rental-price-control">
+        <button id="priceDown" type="button" class="mile-btn">-</button>
+        <label>Rental Price / Day
+          <span class="money-field"><span class="currency">$</span><input id="rentalPrice" type="number" step="1" value="60" /></span>
+        </label>
+        <button id="priceUp" type="button" class="mile-btn">+</button>
       </div>
     </section>
 

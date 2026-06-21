@@ -215,6 +215,14 @@ function stepUtilization(delta) {
   recalc();
 }
 
+function stepRentalPrice(delta) {
+  const input = document.getElementById("rentalPrice");
+  const current = Number.parseFloat(input.value);
+  const next = Math.max(0, (Number.isFinite(current) ? current : 60) + delta);
+  input.value = String(next);
+  recalc();
+}
+
 function onUtilizationWheel(event) {
   event.preventDefault();
   const delta = event.deltaY > 0 ? -1 : 1;
@@ -227,5 +235,7 @@ document.getElementById("includedPercent").addEventListener("wheel", onIncludedP
 document.getElementById("utilDown").addEventListener("click", () => stepUtilization(-1));
 document.getElementById("utilUp").addEventListener("click", () => stepUtilization(1));
 document.getElementById("utilization").addEventListener("wheel", onUtilizationWheel, { passive: false });
+document.getElementById("priceDown").addEventListener("click", () => stepRentalPrice(-1));
+document.getElementById("priceUp").addEventListener("click", () => stepRentalPrice(1));
 
 recalc();

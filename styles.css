@@ -217,6 +217,13 @@ select:focus {
   align-items: end;
 }
 
+.rental-price-control {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
 .utilization-control {
   display: grid;
   grid-template-columns: auto 1fr auto auto;

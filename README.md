@@ -1,6 +1,6 @@
 # AutoRentalCalc
 
-Neon-styled HTML dashboard template for calculating rental profitability from the provided spreadsheet model.
+HTML dashboard template for calculating rental profitability from the provided spreadsheet model.
 
 ## Run
 
