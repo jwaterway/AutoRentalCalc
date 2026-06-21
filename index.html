@@ -23,6 +23,50 @@
       <h1>Auto Rental Profit Engine V 1.0</h1>
     </header>
 
+    <section class="panel model-panel">
+      <h2>Vehicle Models</h2>
+      <div class="model-toolbar">
+        <label>Auto Name
+          <input id="autoName" type="text" maxlength="60" placeholder="Example: 2020 Honda Civic" />
+        </label>
+        <div class="model-mobile-controls" aria-label="Model slot controls">
+          <label>Model Slot
+            <select id="modelSlotSelect">
+              <option value="1">Model 1</option>
+              <option value="2">Model 2</option>
+              <option value="3">Model 3</option>
+              <option value="4">Model 4</option>
+              <option value="5">Model 5</option>
+              <option value="6">Model 6</option>
+              <option value="7">Model 7</option>
+              <option value="8">Model 8</option>
+              <option value="9">Model 9</option>
+              <option value="10">Model 10</option>
+            </select>
+          </label>
+          <div class="model-actions">
+            <button id="saveModelBtn" type="button" class="model-action-btn">Save Slot</button>
+            <button id="loadModelBtn" type="button" class="model-action-btn">Load Slot</button>
+            <button id="clearModelBtn" type="button" class="model-action-btn">Clear Slot</button>
+            <button id="loadEmptyBtn" type="button" class="model-action-btn">Load Empty</button>
+          </div>
+        </div>
+      </div>
+      <div class="model-buttons-desktop" id="modelButtonsDesktop" aria-label="Saved model quick load buttons">
+        <button type="button" class="model-slot-btn" data-slot="0">Model 1</button>
+        <button type="button" class="model-slot-btn" data-slot="1">Model 2</button>
+        <button type="button" class="model-slot-btn" data-slot="2">Model 3</button>
+        <button type="button" class="model-slot-btn" data-slot="3">Model 4</button>
+        <button type="button" class="model-slot-btn" data-slot="4">Model 5</button>
+        <button type="button" class="model-slot-btn" data-slot="5">Model 6</button>
+        <button type="button" class="model-slot-btn" data-slot="6">Model 7</button>
+        <button type="button" class="model-slot-btn" data-slot="7">Model 8</button>
+        <button type="button" class="model-slot-btn" data-slot="8">Model 9</button>
+        <button type="button" class="model-slot-btn" data-slot="9">Model 10</button>
+      </div>
+      <p id="modelStatus" class="model-status" aria-live="polite">Select a slot and save your current model.</p>
+    </section>
+
     <section class="top-panels">
       <section class="panel top-panel-left">
         <h2>Cost Inputs</h2>

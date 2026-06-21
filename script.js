@@ -15,6 +15,12 @@ const ids = [
   "includedPercent"
 ];
 
+const modelFieldIds = ["autoName", ...ids];
+const modelStorageKey = "autoRentalCalcModelsV1";
+const modelSlotCount = 10;
+let selectedModelSlot = 0;
+let modelSlots = loadModelSlots();
+
 const numberFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -48,6 +54,194 @@ function asPercent(value) {
 
 function asMiles(value) {
   return `${Math.round(value || 0)} mi`;
+}
+
+function loadModelSlots() {
+  try {
+    const raw = localStorage.getItem(modelStorageKey);
+    if (!raw) {
+      return Array.from({ length: modelSlotCount }, () => null);
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return Array.from({ length: modelSlotCount }, () => null);
+    }
+
+    return Array.from({ length: modelSlotCount }, (_, index) => parsed[index] || null);
+  } catch {
+    return Array.from({ length: modelSlotCount }, () => null);
+  }
+}
+
+function persistModelSlots() {
+  localStorage.setItem(modelStorageKey, JSON.stringify(modelSlots));
+}
+
+function getSlotLabel(index, slotData) {
+  const base = `Model ${index + 1}`;
+  const autoName = slotData && typeof slotData.autoName === "string" ? slotData.autoName.trim() : "";
+  return autoName ? `${base}: ${autoName}` : base;
+}
+
+function setModelStatus(text) {
+  const status = document.getElementById("modelStatus");
+  if (status) {
+    status.textContent = text;
+  }
+}
+
+function renderModelSlotControls() {
+  const select = document.getElementById("modelSlotSelect");
+  if (select) {
+    Array.from(select.options).forEach((option, index) => {
+      option.textContent = getSlotLabel(index, modelSlots[index]);
+    });
+    select.value = String(selectedModelSlot + 1);
+  }
+
+  document.querySelectorAll(".model-slot-btn").forEach((button) => {
+    const slot = Number.parseInt(button.dataset.slot || "0", 10);
+    button.textContent = getSlotLabel(slot, modelSlots[slot]);
+    button.title = getSlotLabel(slot, modelSlots[slot]);
+    button.classList.toggle("selected", slot === selectedModelSlot);
+    button.classList.toggle("has-data", Boolean(modelSlots[slot]));
+  });
+}
+
+function captureCurrentModel() {
+  const values = {};
+  modelFieldIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      values[id] = el.value;
+    }
+  });
+
+  return {
+    autoName: (values.autoName || "").trim(),
+    values,
+    savedAt: new Date().toISOString()
+  };
+}
+
+function applyModel(slotData) {
+  if (!slotData || !slotData.values) {
+    return;
+  }
+
+  modelFieldIds.forEach((id) => {
+    if (slotData.values[id] === undefined) {
+      return;
+    }
+
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = slotData.values[id];
+    }
+  });
+
+  recalc();
+}
+
+function resetFieldsToDefaults() {
+  modelFieldIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) {
+      return;
+    }
+
+    if (el.tagName === "SELECT") {
+      const defaultIndex = Array.from(el.options).findIndex((option) => option.defaultSelected);
+      el.selectedIndex = defaultIndex >= 0 ? defaultIndex : 0;
+      return;
+    }
+
+    if (id === "autoName") {
+      el.value = "";
+      return;
+    }
+
+    el.value = el.defaultValue;
+  });
+
+  recalc();
+}
+
+function saveSelectedModelSlot() {
+  modelSlots[selectedModelSlot] = captureCurrentModel();
+  persistModelSlots();
+  renderModelSlotControls();
+  setModelStatus(`Saved ${getSlotLabel(selectedModelSlot, modelSlots[selectedModelSlot])}.`);
+}
+
+function loadSelectedModelSlot() {
+  const slotData = modelSlots[selectedModelSlot];
+  if (!slotData) {
+    setModelStatus(`${getSlotLabel(selectedModelSlot)} is empty.`);
+    return;
+  }
+
+  applyModel(slotData);
+  setModelStatus(`Loaded ${getSlotLabel(selectedModelSlot, slotData)}.`);
+}
+
+function clearSelectedModelSlot() {
+  modelSlots[selectedModelSlot] = null;
+  persistModelSlots();
+  renderModelSlotControls();
+  setModelStatus(`Cleared ${getSlotLabel(selectedModelSlot)}.`);
+}
+
+function loadEmptyModel() {
+  resetFieldsToDefaults();
+  setModelStatus("Loaded empty model defaults. Save to store in a slot.");
+}
+
+function setSelectedSlot(slotIndex) {
+  selectedModelSlot = clamp(slotIndex, 0, modelSlotCount - 1);
+  renderModelSlotControls();
+}
+
+function initModelControls() {
+  const slotSelect = document.getElementById("modelSlotSelect");
+  const saveButton = document.getElementById("saveModelBtn");
+  const loadButton = document.getElementById("loadModelBtn");
+  const clearButton = document.getElementById("clearModelBtn");
+  const loadEmptyButton = document.getElementById("loadEmptyBtn");
+
+  if (slotSelect) {
+    slotSelect.addEventListener("change", () => {
+      const slot = Number.parseInt(slotSelect.value, 10) - 1;
+      setSelectedSlot(Number.isFinite(slot) ? slot : 0);
+    });
+  }
+
+  document.querySelectorAll(".model-slot-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const slot = Number.parseInt(button.dataset.slot || "0", 10);
+      setSelectedSlot(Number.isFinite(slot) ? slot : 0);
+      loadSelectedModelSlot();
+    });
+  });
+
+  if (saveButton) {
+    saveButton.addEventListener("click", saveSelectedModelSlot);
+  }
+
+  if (loadButton) {
+    loadButton.addEventListener("click", loadSelectedModelSlot);
+  }
+
+  if (clearButton) {
+    clearButton.addEventListener("click", clearSelectedModelSlot);
+  }
+
+  if (loadEmptyButton) {
+    loadEmptyButton.addEventListener("click", loadEmptyModel);
+  }
+
+  renderModelSlotControls();
 }
 
 function calculateCore() {
@@ -193,6 +387,13 @@ ids.forEach((id) => {
   el.addEventListener("change", recalc);
 });
 
+const autoNameInput = document.getElementById("autoName");
+if (autoNameInput) {
+  autoNameInput.addEventListener("input", () => {
+    setModelStatus("Name updated. Click Save Slot to store this model.");
+  });
+}
+
 function stepIncludedPercent(delta) {
   const slider = document.getElementById("includedPercent");
   const current = Number.parseInt(slider.value, 10);
@@ -238,4 +439,5 @@ document.getElementById("utilization").addEventListener("wheel", onUtilizationWh
 document.getElementById("priceDown").addEventListener("click", () => stepRentalPrice(-1));
 document.getElementById("priceUp").addEventListener("click", () => stepRentalPrice(1));
 
+initModelControls();
 recalc();

@@ -120,6 +120,88 @@ h1 {
   color: var(--cyan);
 }
 
+.model-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.model-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) minmax(320px, 0.9fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.model-mobile-controls {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.model-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.model-action-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(54, 247, 255, 0.35);
+  background: rgba(7, 13, 32, 0.85);
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.model-action-btn:hover {
+  border-color: var(--cyan);
+}
+
+.model-buttons-desktop {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.model-slot-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(54, 247, 255, 0.25);
+  background: rgba(7, 13, 32, 0.75);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-slot-btn:hover {
+  border-color: rgba(54, 247, 255, 0.5);
+  color: var(--text);
+}
+
+.model-slot-btn.selected {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 16px rgba(54, 247, 255, 0.2);
+}
+
+.model-slot-btn.has-data {
+  color: var(--text);
+}
+
+.model-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .top-panels {
   display: grid;
   grid-template-columns: 1.35fr 0.65fr;
@@ -474,6 +556,24 @@ th:first-child {
 }
 
 @media (max-width: 980px) {
+  .model-toolbar,
+  .model-mobile-controls {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .model-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .model-action-btn {
+    width: 100%;
+  }
+
+  .model-buttons-desktop {
+    display: none;
+  }
+
   .top-panels {
     grid-template-columns: minmax(0, calc(50% + 55px)) minmax(0, calc(50% - 55px));
     gap: 6px;
